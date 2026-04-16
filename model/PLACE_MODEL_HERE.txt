@@ -1,0 +1,83 @@
+═══════════════════════════════════════════════════════════════════════════
+  📦 PLACE YOUR TRAINED MODEL HERE
+═══════════════════════════════════════════════════════════════════════════
+
+Your trained PyTorch model file should be placed in this directory.
+
+The app automatically detects and supports multiple formats!
+
+───────────────────────────────────────────────────────────────────────────
+  ✓ Supported Model Formats
+───────────────────────────────────────────────────────────────────────────
+
+1. PyTorch Standard Formats:
+   • weights.pth
+   • weights.pt
+   • weights.bin
+   • model.pth
+   • model.pt
+   • model.bin
+
+2. Hugging Face Format:
+   • pytorch_model.bin
+
+3. SafeTensors Format (safer, faster):
+   • model.safetensors
+   • weights.safetensors
+   
+   Note: Requires safetensors package
+   Install with: pip install safetensors
+
+4. PyTorch Lightning Checkpoints:
+   • checkpoint.ckpt
+   • model.ckpt
+   • last.ckpt
+
+───────────────────────────────────────────────────────────────────────────
+  📝 How to Save Your Model
+───────────────────────────────────────────────────────────────────────────
+
+Option 1 - Save Full Model:
+    torch.save(model, "model/weights.pth")
+
+Option 2 - Save State Dict (Recommended):
+    torch.save(model.state_dict(), "model/weights.pth")
+
+Option 3 - Save Checkpoint with Metadata:
+    torch.save({
+        'model': model.state_dict(),
+        'epoch': epoch,
+        'optimizer': optimizer.state_dict(),
+    }, "model/weights.pth")
+
+Option 4 - Save as SafeTensors (Safest):
+    from safetensors.torch import save_file
+    save_file(model.state_dict(), "model/model.safetensors")
+
+───────────────────────────────────────────────────────────────────────────
+  🚀 Quick Start
+───────────────────────────────────────────────────────────────────────────
+
+1. Copy your model file here with any supported name
+   Example: model/weights.pth
+
+2. The app will automatically find and load it!
+
+3. Start the app:
+   python app.py
+
+4. Open browser:
+   http://localhost:5000
+
+───────────────────────────────────────────────────────────────────────────
+  ⚙️ Advanced: Custom Model Path
+───────────────────────────────────────────────────────────────────────────
+
+If you want to use a different filename, update config.py:
+
+    MODEL_WEIGHT = os.path.join(BASE_DIR, "model", "your_custom_name.pth")
+
+───────────────────────────────────────────────────────────────────────────
+
+For detailed instructions, see README.md
+

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Audio Anti-Spoofing Detector</title>
+  <meta name="description" content="Upload an audio file to detect if it is real or AI-generated/spoofed using deep learning." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <div class="bg-grid"></div>
+
+  <main class="container">
+    <!-- ── HEADER ─────────────────────────────────────── -->
+    <header class="hero">
+      <div class="badge">
+        <span class="badge-dot {% if model_ready %}badge-dot--green{% else %}badge-dot--red{% endif %}"></span>
+        Model {% if model_ready %}Ready{% else %}Not Loaded{% endif %}
+      </div>
+      <h1>Audio Anti-Spoofing <span class="gradient-text">Detector</span></h1>
+      <p class="subtitle">
+        Upload a voice recording to determine whether it is
+        <strong>genuine</strong> or <strong>AI-generated / spoofed</strong>.
+      </p>
+    </header>
+
+    <!-- ── ERROR BANNER ───────────────────────────────── -->
+    {% if error %}
+    <div class="alert alert--error" role="alert" id="error-banner">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+      {{ error }}
+    </div>
+    {% endif %}
+
+    <!-- ── UPLOAD CARD ────────────────────────────────── -->
+    <section class="card upload-card" id="upload-section">
+      <form method="POST" action="/predict" enctype="multipart/form-data" id="upload-form">
+
+        <!-- Drop zone -->
+        <div class="drop-zone" id="drop-zone"
+             role="button" tabindex="0"
+             aria-label="Click or drag to upload an audio file">
+          <div class="drop-zone__icon" aria-hidden="true">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M9 19V13M9 13L6 16M9 13L12 16"/>
+              <path d="M15 19V13M15 13L12 16M15 13L18 16"/>
+              <path d="M3 12C3 7.03 7.03 3 12 3C16.97 3 21 7.03 21 12"/>
+            </svg>
+          </div>
+          <p class="drop-zone__title">Drag &amp; drop audio here</p>
+          <p class="drop-zone__sub">or click to browse</p>
+          <p class="drop-zone__formats">WAV · FLAC · MP3 · OGG · M4A</p>
+          <input type="file" id="audio-input" name="audio"
+                 accept=".wav,.flac,.mp3,.ogg,.m4a"
+                 class="drop-zone__input"
+                 aria-label="Audio file input" />
+        </div>
+
+        <!-- File preview strip -->
+        <div class="file-preview" id="file-preview" hidden>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M9 18V5l12-2v13"/>
+            <circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+          </svg>
+          <span id="file-name">No file selected</span>
+          <button type="button" id="clear-file" class="btn-icon" aria-label="Remove file">✕</button>
+        </div>
+
+        <!-- Submit -->
+        <button type="submit" class="btn btn--primary btn--full" id="submit-btn"
+                {% if not model_ready %}disabled title="Model weights not loaded"{% endif %}>
+          <span class="btn-label">Analyse Audio</span>
+          <span class="btn-spinner" hidden>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="spin">
+              <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+            </svg>
+            Analysing…
+          </span>
+        </button>
+      </form>
+    </section>
+
+    <!-- ── INFO CARDS ─────────────────────────────────── -->
+    <section class="info-grid" aria-label="How it works">
+      <div class="info-card">
+        <div class="info-card__icon">🎙️</div>
+        <h3>Upload</h3>
+        <p>Provide any voice recording in WAV, FLAC, MP3 or OGG format.</p>
+      </div>
+      <div class="info-card">
+        <div class="info-card__icon">🧠</div>
+        <h3>Analyse</h3>
+        <p>The model extracts mel spectrogram features and runs inference.</p>
+      </div>
+      <div class="info-card">
+        <div class="info-card__icon">📊</div>
+        <h3>Result</h3>
+        <p>Get a Real / Fake verdict with a confidence score instantly.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Anti-Spoofing System &mdash; Powered by PyTorch &amp; Flask</p>
+  </footer>
+
+  <script>
+    // ── Drop-zone interactivity ──────────────────────────
+    const dropZone  = document.getElementById('drop-zone');
+    const fileInput = document.getElementById('audio-input');
+    const preview   = document.getElementById('file-preview');
+    const fileName  = document.getElementById('file-name');
+    const clearBtn  = document.getElementById('clear-file');
+    const form      = document.getElementById('upload-form');
+    const submitBtn = document.getElementById('submit-btn');
+
+    function showFile(file) {
+      if (!file) return;
+      fileName.textContent = file.name;
+      preview.hidden = false;
+      dropZone.classList.add('drop-zone--has-file');
+    }
+
+    function clearFile() {
+      fileInput.value = '';
+      preview.hidden  = true;
+      dropZone.classList.remove('drop-zone--has-file');
+    }
+
+    // Click on drop zone → open file picker
+    dropZone.addEventListener('click', () => fileInput.click());
+    dropZone.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') fileInput.click(); });
+
+    fileInput.addEventListener('change', () => showFile(fileInput.files[0]));
+    clearBtn.addEventListener('click',   (e) => { e.stopPropagation(); clearFile(); });
+
+    // Drag-and-drop
+    ['dragenter', 'dragover'].forEach(evt =>
+      dropZone.addEventListener(evt, e => { e.preventDefault(); dropZone.classList.add('drop-zone--active'); })
+    );
+    ['dragleave', 'drop'].forEach(evt =>
+      dropZone.addEventListener(evt, e => { e.preventDefault(); dropZone.classList.remove('drop-zone--active'); })
+    );
+    dropZone.addEventListener('drop', e => {
+      const file = e.dataTransfer.files[0];
+      if (file) {
+        // Assign to input via DataTransfer
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        fileInput.files = dt.files;
+        showFile(file);
+      }
+    });
+
+    // Loading state on submit
+    form.addEventListener('submit', () => {
+      submitBtn.querySelector('.btn-label').hidden  = true;
+      submitBtn.querySelector('.btn-spinner').hidden = false;
+      submitBtn.disabled = true;
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+# Core web framework
+flask>=2.3,<4.0
+
+# Deep learning — CPU build by default; swap for CUDA build if you have a GPU
+# For CUDA 11.8:  pip install torch torchaudio --index-url https://download.pytorch.org/whl/cu118
+# For CUDA 12.1:  pip install torch torchaudio --index-url https://download.pytorch.org/whl/cu121
+torch>=2.1.0
+torchaudio>=2.1.0
+
+# Numerical / signal processing
+numpy>=1.24
+
+# Optional — needed only if you want MP3 / M4A support via torchaudio's ffmpeg backend
+# SoundFile is used as a fallback for WAV / FLAC (ships with torchaudio)
+soundfile>=0.12
+
+# Optional — needed only if you want to load .safetensors model files
+# SafeTensors is a safer alternative to pickle-based formats
+# Uncomment the line below if you need it:
+# safetensors>=0.4.0
